@@ -5,7 +5,7 @@
 [![SQL Star Schema](https://img.shields.io/badge/Warehouse-SQL%20Star%20Schema-E38C00.svg)](sql/01_schema_ddl.sql)
 [![Zero-Exposure Security](https://img.shields.io/badge/Security-Zero--Exposure%20%28GDPR%2FLGPD%29-critical.svg)](src/sanitizer.py)
 [![Docker Compose](https://img.shields.io/badge/Deploy-Docker%20Compose-2496ED.svg)](docker-compose.yml)
-[![Tests Passing](https://img.shields.io/badge/pytest-10%20passed-brightgreen.svg)](tests/)
+[![Tests Passing](https://img.shields.io/badge/pytest-11%20passed-brightgreen.svg)](tests/)
 [![Code Style: Ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
