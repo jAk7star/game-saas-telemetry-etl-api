@@ -9,20 +9,20 @@
 [![Code Style: Ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> High-throughput data ingestion pipeline, **Zero-Exposure PII sanitizer**, and **analytical Star Schema warehouse** for hybrid Gaming and B2B SaaS telemetry.
+> Data ingestion pipeline, **Zero-Exposure PII sanitizer** (regex + salted SHA-256), and **analytical Star Schema warehouse** for hybrid Gaming and B2B SaaS telemetry (validated on 2,000-event synthetic batches; no production load-test benchmark included).
 
 ---
 
 ## 🎯 Executive Overview
 
-Hybrid gaming ecosystems and multi-tenant SaaS platforms emit thousands of continuous telemetry events per second across game clients (Unity, Unreal, Mobile), web dashboards, and backend services.
+Hybrid gaming ecosystems and multi-tenant SaaS platforms emit continuous telemetry events across game clients (Unity, Unreal, Mobile), web dashboards, and backend services.
 
-Uncontrolled telemetry ingestion introduces severe operational risks:
+Uncontrolled telemetry ingestion introduces concrete operational risks:
 1. **PII Contamination:** Accidental leakage of customer names, unmasked IP addresses, and emails into analytical datalakes violates GDPR and LGPD.
 2. **Duplicate Metrics:** Network retries cause phantom user counts and corrupted revenue reporting.
 3. **Analytical Lockup:** Flat JSON storage degrades queries calculating Daily Active Users (DAU), P95 round-trip latency, and retention cohorts.
 
-This repository provides an enterprise-grade ETL API engineered with **FastAPI**, **Pandas**, **SQLAlchemy**, and a **Star Schema relational warehouse**. It enforces zero-exposure privacy protection at the ingestion perimeter, normalizes dual-source streams (REST and Cloud Firestore NoSQL), and guarantees idempotent warehouse persistence.
+This repository implements an ETL API built with **FastAPI**, **Pandas**, **SQLAlchemy**, and a **Star Schema relational warehouse**. It applies regex/hash sanitization at the ingestion boundary, normalizes dual-source streams (REST and dual-mode Cloud Firestore connector), and enforces idempotent persistence via `event_id` deduplication.
 
 ---
 
@@ -77,7 +77,7 @@ flowchart TD
 
 ## 🛡️ Zero-Exposure Privacy Engineering
 
-To guarantee zero personal data leakage, raw telemetry payloads pass through `src/sanitizer.py` before touching disk or database:
+To reduce personal data exposure before data hits disk or database, raw telemetry payloads pass through `src/sanitizer.py`:
 
 - **Salted SHA-256 User Hashes:** Customer IDs, emails, and Brazilian CPFs are normalized and converted into deterministic surrogate keys (`usr_sha256_<64hex>`). The warehouse joins user journeys without ever persisting raw identities.
 - **Subnet IP Masking:** IPv4 addresses have their final octet zeroed (`192.168.1.144` $\rightarrow$ `192.168.1.0/24`). Regional geolocation resolution remains accurate while individual tracking is prevented.
